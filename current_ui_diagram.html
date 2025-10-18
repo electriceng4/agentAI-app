@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UnifiedAgentApp - 현재 UI 구조 다이어그램</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border: 2px solid #2c3e50;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(90deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.8;
+            font-size: 1.1em;
+        }
+        .content {
+            padding: 30px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+        .section h2 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 1.6em;
+        }
+        .mermaid {
+            text-align: center;
+            margin: 15px 0;
+            background: #f8f9fa;
+            border: 2px solid #2c3e50;
+            padding: 15px;
+            height: 80vh;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 UnifiedAgentApp</h1>
+            <p>현재 구현된 UI 구조 다이어그램</p>
+        </div>
+        
+        <div class="content">
+            <!-- 통합 거대 다이어그램 -->
+            <div class="section">
+                <h2>🤖 UnifiedAgentApp - 전체 구조</h2>
+                <div class="mermaid">
+graph TD
+    %% 메인 액티비티 및 네비게이션
+    A["메인 액티비티"] --> B["하단 네비게이션"]
+    B --> C["🏠 대시보드"]
+    B --> D["💬 채팅"]
+    B --> E["📅 캘린더"]
+    B --> F["📥 인박스"]
+    B --> G["⚙️ 설정"]
+    
+    A --> H["인트로 화면"]
+    H --> I["건너뛰기/시작하기"]
+    I --> C
+    
+    %% 대시보드 상세
+    C --> C2["📅 오늘 일정 카드"]
+    C --> C3["🤖 AI 인사이트 카드"]
+    C --> C4["📥 새 알림 요약 카드"]
+    
+    %% 채팅 상세
+    D --> D2["메시지 영역"]
+    D --> D3["입력 영역"]
+    
+    %% 캘린더 상세
+    E --> E2["뷰 모드 선택"]
+    E --> E3["월별 캘린더 그리드"]
+    E --> E4["선택된 날짜 이벤트"]
+    E --> E5["이번 주 통계"]
+    
+    %% 인박스 상세
+    F --> F2["검색 바"]
+    F --> F3["필터 칩"]
+    F --> F4["탭"]
+    F --> F5["통계 카드"]
+    F --> F6["알림 목록"]
+    
+    %% 설정 및 개발자 도구
+    G --> G1["알림 설정"]
+    G --> G2["AI 분석 설정"]
+    G --> G3["데이터 관리"]
+    G --> G4["🛠️ 개발자 도구"]
+    
+    G4 --> J["🛠️ 개발자 도구"]
+    J --> J1["🧪 테스트 탭"]
+    J --> J2["💾 데이터 탭"]
+    
+    %% 스타일링
+    style A fill:#2c3e50,stroke:#fff,stroke-width:3px,color:#fff
+    style B fill:#3498db,stroke:#fff,stroke-width:2px,color:#fff
+    style C fill:#e74c3c,stroke:#fff,stroke-width:2px,color:#fff
+    style D fill:#f39c12,stroke:#fff,stroke-width:2px,color:#fff
+    style E fill:#27ae60,stroke:#fff,stroke-width:2px,color:#fff
+    style F fill:#9b59b6,stroke:#fff,stroke-width:2px,color:#fff
+    style G fill:#34495e,stroke:#fff,stroke-width:2px,color:#fff
+    style J fill:#e67e22,stroke:#fff,stroke-width:2px,color:#fff
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            themeVariables: {
+                primaryColor: '#3498db',
+                primaryTextColor: '#2c3e50',
+                primaryBorderColor: '#2980b9',
+                lineColor: '#34495e',
+                secondaryColor: '#ecf0f1',
+                tertiaryColor: '#ffffff'
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "scenarios": [
+    {
+      "type": "FULL_APP_TOUR",
+      "name": "전체 앱 둘러보기",
+      "description": "모든 주요 기능을 순차적으로 시연합니다.",
+      "steps": [
+        {
+          "id": 0,
+          "screen": "Dashboard",
+          "description": "대시보드 화면으로 이동하여 주요 카드들을 확인합니다.",
+          "delayMs": 3000
+        },
+        {
+          "id": 1,
+          "screen": "Chat",
+          "description": "AI 채팅 화면으로 이동하여 대화 기능을 시연합니다.",
+          "delayMs": 4000
+        },
+        {
+          "id": 2,
+          "screen": "Calendar",
+          "description": "캘린더 화면으로 이동하여 일정 관리 기능을 보여줍니다.",
+          "delayMs": 3000
+        },
+        {
+          "id": 3,
+          "screen": "Inbox",
+          "description": "인박스 화면으로 이동하여 알림 수집 기능을 확인합니다.",
+          "delayMs": 3000
+        },
+        {
+          "id": 4,
+          "screen": "Settings",
+          "description": "설정 화면으로 이동하여 앱 설정을 확인합니다.",
+          "delayMs": 2000
+        }
+      ]
+    },
+    {
+      "type": "CORE_FEATURES",
+      "name": "핵심 기능 시연",
+      "description": "앱의 핵심 기능만 빠르게 시연합니다.",
+      "steps": [
+        {
+          "id": 0,
+          "screen": "Dashboard",
+          "description": "대시보드 - 주요 기능 개요",
+          "delayMs": 2000
+        },
+        {
+          "id": 1,
+          "screen": "Chat",
+          "description": "AI 채팅 - 핵심 기능",
+          "delayMs": 3000
+        },
+        {
+          "id": 2,
+          "screen": "Calendar",
+          "description": "캘린더 - 일정 관리",
+          "delayMs": 2000
+        }
+      ]
+    },
+    {
+      "type": "QUICK_DEMO",
+      "name": "빠른 데모",
+      "description": "5초 이내로 빠르게 주요 화면을 둘러봅니다.",
+      "steps": [
+        {
+          "id": 0,
+          "screen": "Dashboard",
+          "description": "대시보드",
+          "delayMs": 1500
+        },
+        {
+          "id": 1,
+          "screen": "Chat",
+          "description": "AI 채팅",
+          "delayMs": 1500
+        },
+        {
+          "id": 2,
+          "screen": "Calendar",
+          "description": "캘린더",
+          "delayMs": 1500
+        }
+      ]
+    },
+    {
+      "type": "CUSTOM",
+      "name": "사용자 정의 데모",
+      "description": "개발자가 직접 구성한 데모 시나리오입니다.",
+      "steps": [
+        {
+          "id": 0,
+          "screen": "Dashboard",
+          "description": "대시보드에서 FAB 애니메이션 확인",
+          "delayMs": 2500
+        },
+        {
+          "id": 1,
+          "screen": "Chat",
+          "description": "채팅에서 메시지 애니메이션 확인",
+          "delayMs": 3000
+        },
+        {
+          "id": 2,
+          "screen": "Calendar",
+          "description": "캘린더에서 일정 상세 다이얼로그 확인",
+          "delayMs": 2500
+        },
+        {
+          "id": 3,
+          "screen": "Inbox",
+          "description": "인박스에서 알림 카드 확인",
+          "delayMs": 2000
+        }
+      ]
+    }
+  ]
+}
