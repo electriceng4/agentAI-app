@@ -31,6 +31,14 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import java.text.SimpleDateFormat
 import java.util.*
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import android.service.notification.NotificationListenerService
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +102,8 @@ private fun TestTab(
     scope: CoroutineScope,
     snackbarHostState: SnackbarHostState
 ) {
+    var showPermissionDialog by remember { mutableStateOf(false) }
+    
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -106,14 +116,22 @@ private fun TestTab(
                 title = "🔔 알림 수집 테스트",
                 description = "다양한 앱의 테스트 알림을 생성합니다",
                 onTest = {
+                    // 알림 권한 확인
+                    if (!isNotificationPermissionGranted(context)) {
+                        showPermissionDialog = true
+                        return@TestCard
+                    }
+                    
                     scope.launch {
                         try {
+                            snackbarHostState.showSnackbar("🔄 테스트 알림 생성 시작...")
                             val database = UnifiedDatabase.getDatabase(context)
                             val testGenerator = TestNotificationGenerator(context, database)
                             testGenerator.generateTestNotificationsSync()
-                            snackbarHostState.showSnackbar("✅ 테스트 알림 15개 생성 완료!")
+                            snackbarHostState.showSnackbar("✅ 테스트 알림 8개 생성 완료!")
                         } catch (e: Exception) {
                             snackbarHostState.showSnackbar("❌ 알림 생성 실패: ${e.message}")
+                            e.printStackTrace()
                         }
                     }
                 }
@@ -128,13 +146,125 @@ private fun TestTab(
                 onTest = {
                     scope.launch {
                         try {
+                            snackbarHostState.showSnackbar("🔄 AI 분석 시작...")
                             val database = UnifiedDatabase.getDatabase(context)
                             val openAIClient = SimpleOpenAIClient("test-key")
                             val aiAnalyzer = SimpleAIAnalyzer(openAIClient, database)
-                            aiAnalyzer.analyzeAllNotifications()
-                            snackbarHostState.showSnackbar("✅ AI 분석 완료! 이벤트 생성됨")
+                            
+                            val result = aiAnalyzer.analyzeAllNotifications()
+                            if (result) {
+                                snackbarHostState.showSnackbar("✅ AI 분석 완료! 이벤트 생성됨")
+                            } else {
+                                snackbarHostState.showSnackbar("⚠️ AI 분석 완료했지만 이벤트가 생성되지 않았습니다")
+                            }
                         } catch (e: Exception) {
                             snackbarHostState.showSnackbar("❌ AI 분석 실패: ${e.message}")
+                            e.printStackTrace()
+                        }
+                    }
+                }
+            )
+        }
+        
+        // Notification Listener 상태 확인
+        item {
+            TestCard(
+                title = "🔍 Notification Listener 상태 확인",
+                description = "NotificationListenerService가 실행 중인지 확인합니다",
+                onTest = {
+                    scope.launch {
+                        try {
+                            snackbarHostState.showSnackbar("🔍 Notification Listener 상태 확인 중...")
+                            
+                            val isGranted = isNotificationAccessGranted(context)
+                            val message = if (isGranted) {
+                                "✅ 알림 접근 권한이 허용되어 있습니다"
+                            } else {
+                                "❌ 알림 접근 권한이 필요합니다"
+                            }
+                            
+                            snackbarHostState.showSnackbar(message)
+                            
+                            if (!isGranted) {
+                                requestNotificationAccessPermission(context)
+                            }
+                        } catch (e: Exception) {
+                            snackbarHostState.showSnackbar("❌ 상태 확인 실패: ${e.message}")
+                            e.printStackTrace()
+                        }
+                    }
+                }
+            )
+        }
+        
+        // 간단한 테스트 알림 생성
+        item {
+            TestCard(
+                title = "📱 간단한 테스트 알림 생성",
+                description = "Toast 메시지로 알림 감지 여부를 확인합니다",
+                onTest = {
+                    scope.launch {
+                        try {
+                            snackbarHostState.showSnackbar("📱 간단한 테스트 알림 생성 중...")
+                            val database = UnifiedDatabase.getDatabase(context)
+                            
+                            // 간단한 테스트 알림 하나만 생성
+                            val testGenerator = TestNotificationGenerator(context, database)
+                            testGenerator.generateTestNotificationsSync()
+                            
+                            snackbarHostState.showSnackbar("✅ 테스트 알림 생성 완료! Toast 메시지를 확인하세요.")
+                        } catch (e: Exception) {
+                            snackbarHostState.showSnackbar("❌ 테스트 알림 생성 실패: ${e.message}")
+                            e.printStackTrace()
+                        }
+                    }
+                }
+            )
+        }
+        
+        // Notification Listener 테스트
+        item {
+            TestCard(
+                title = "🔔 Notification Listener 테스트",
+                description = "알림 수신 → 자동 이벤트 생성 파이프라인을 테스트합니다",
+                onTest = {
+                    // 알림 접근 권한 확인
+                    if (!isNotificationAccessGranted(context)) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar("⚠️ 알림 접근 권한이 필요합니다. 설정에서 권한을 허용해주세요.")
+                        }
+                        requestNotificationAccessPermission(context)
+                        return@TestCard
+                    }
+                    
+                    scope.launch {
+                        try {
+                            snackbarHostState.showSnackbar("🔔 Notification Listener 테스트 시작...")
+                            val database = UnifiedDatabase.getDatabase(context)
+                            
+                            // 1. 테스트 알림 생성 (NotificationListenerService가 자동으로 감지)
+                            snackbarHostState.showSnackbar("📱 테스트 알림 생성 중... (자동 이벤트 생성)")
+                            val testGenerator = TestNotificationGenerator(context, database)
+                            testGenerator.generateTestNotificationsSync()
+                            
+                            // 2. 잠시 대기 (NotificationListenerService 처리 시간)
+                            delay(3000)
+                            
+                            // 3. 결과 확인
+                            val eventsFlow = database.unifiedDao().getAllEvents()
+                            var events: List<com.example.unifiedagentapp.core.model.entity.Event> = emptyList()
+                            eventsFlow.collect { events = it }
+                            
+                            val autoGeneratedEvents = events.filter { it.sourceType == "notification_auto" }
+                            
+                            if (autoGeneratedEvents.isNotEmpty()) {
+                                snackbarHostState.showSnackbar("✅ 자동 이벤트 ${autoGeneratedEvents.size}개 생성됨!")
+                            } else {
+                                snackbarHostState.showSnackbar("⚠️ 자동 이벤트가 생성되지 않았습니다. 로그캣을 확인해주세요.")
+                            }
+                        } catch (e: Exception) {
+                            snackbarHostState.showSnackbar("❌ Notification Listener 테스트 실패: ${e.message}")
+                            e.printStackTrace()
                         }
                     }
                 }
@@ -149,25 +279,61 @@ private fun TestTab(
                 onTest = {
                     scope.launch {
                         try {
+                            snackbarHostState.showSnackbar("🔄 전체 워크플로우 테스트 시작...")
                             val database = UnifiedDatabase.getDatabase(context)
                             
                             // 1. 테스트 알림 생성
+                            snackbarHostState.showSnackbar("📱 1단계: 테스트 알림 생성 중...")
                             val testGenerator = TestNotificationGenerator(context, database)
                             testGenerator.generateTestNotificationsSync()
                             
                             // 2. AI 분석 실행
+                            snackbarHostState.showSnackbar("🤖 2단계: AI 분석 실행 중...")
                             val openAIClient = SimpleOpenAIClient("test-key")
                             val aiAnalyzer = SimpleAIAnalyzer(openAIClient, database)
-                            aiAnalyzer.analyzeAllNotifications()
+                            val result = aiAnalyzer.analyzeAllNotifications()
                             
-                            snackbarHostState.showSnackbar("✅ 전체 워크플로우 테스트 완료!")
+                            if (result) {
+                                snackbarHostState.showSnackbar("✅ 전체 워크플로우 테스트 완료! 이벤트 생성됨")
+                            } else {
+                                snackbarHostState.showSnackbar("⚠️ 워크플로우 완료했지만 이벤트가 생성되지 않았습니다")
+                            }
                         } catch (e: Exception) {
                             snackbarHostState.showSnackbar("❌ 워크플로우 테스트 실패: ${e.message}")
+                            e.printStackTrace()
                         }
                     }
                 }
             )
         }
+    }
+    
+    // 권한 요청 다이얼로그
+    if (showPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showPermissionDialog = false },
+            title = { Text("🔔 알림 권한 필요") },
+            text = { 
+                Text("테스트 알림을 생성하려면 알림 권한이 필요합니다.\n\n설정에서 알림 권한을 허용해주세요.") 
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showPermissionDialog = false
+                        requestNotificationPermission(context)
+                    }
+                ) {
+                    Text("설정으로 이동")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showPermissionDialog = false }
+                ) {
+                    Text("취소")
+                }
+            }
+        )
     }
 }
 
@@ -619,4 +785,37 @@ private suspend fun getDatabaseStats(context: Context): DatabaseStats {
     } catch (e: Exception) {
         DatabaseStats()
     }
+}
+
+// 알림 권한 확인 함수
+private fun isNotificationPermissionGranted(context: Context): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+    } else {
+        // Android 13 미만에서는 알림 권한이 자동으로 허용됨
+        true
+    }
+}
+
+// 알림 권한 요청 함수
+private fun requestNotificationPermission(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.fromParts("package", context.packageName, null)
+        }
+        context.startActivity(intent)
+    }
+}
+
+// 알림 접근 권한 확인 함수
+private fun isNotificationAccessGranted(context: Context): Boolean {
+    val pkgName = context.packageName
+    val flat = Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
+    return flat != null && flat.contains(pkgName)
+}
+
+// 알림 접근 권한 요청 함수
+private fun requestNotificationAccessPermission(context: Context) {
+    val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+    context.startActivity(intent)
 }

@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.unifiedagentapp.MainActivity
 import com.example.unifiedagentapp.R
@@ -16,9 +17,8 @@ import com.example.unifiedagentapp.core.model.entity.IngestItem
  */
 class TestNotificationManager(private val context: Context) {
     
-    private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-    
     companion object {
+        private const val TAG = "TestNotificationManager"
         private const val CHANNEL_ID = "test_notifications"
         private const val CHANNEL_NAME = "테스트 알림"
         private const val CHANNEL_DESCRIPTION = "앱에서 생성한 테스트 알림들"
@@ -29,6 +29,8 @@ class TestNotificationManager(private val context: Context) {
         private const val SHOPPING_CHANNEL_ID = "shopping_test"
         private const val BANKING_CHANNEL_ID = "banking_test"
     }
+    
+    private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     
     init {
         createNotificationChannels()
@@ -105,16 +107,19 @@ class TestNotificationManager(private val context: Context) {
      * 모든 테스트 알림을 푸시 알림으로 표시
      */
     fun showAllTestNotifications(notifications: List<IngestItem>) {
+        Log.d(TAG, "Showing ${notifications.size} test notifications")
         notifications.forEachIndexed { index, notification ->
             showTestNotification(notification, index + 1000)
         }
+        Log.d(TAG, "All test notifications displayed")
     }
     
     /**
      * 개별 테스트 알림 표시
      */
     private fun showTestNotification(notification: IngestItem, notificationId: Int) {
-        val channelId = when (notification.source) {
+        Log.d(TAG, "Showing notification: ${notification.title} from ${notification.packageName}")
+        val channelId = when (notification.packageName) {
             "com.kakao.talk" -> KAKAO_CHANNEL_ID
             "com.android.mms" -> SMS_CHANNEL_ID
             "com.coupang.mobile", "com.naver.shopping" -> SHOPPING_CHANNEL_ID
@@ -131,7 +136,7 @@ class TestNotificationManager(private val context: Context) {
         )
         
         val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle(notification.title)
             .setContentText(notification.content)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -140,7 +145,7 @@ class TestNotificationManager(private val context: Context) {
             .setWhen(notification.timestamp)
         
         // 앱별 아이콘 설정
-        when (notification.source) {
+        when (notification.packageName) {
             "com.kakao.talk" -> {
                 builder.setColor(0xFFFFE812.toInt()) // 카카오톡 노란색
             }
@@ -156,6 +161,7 @@ class TestNotificationManager(private val context: Context) {
         }
         
         notificationManager.notify(notificationId, builder.build())
+        Log.d(TAG, "Notification displayed with ID: $notificationId")
     }
     
     /**

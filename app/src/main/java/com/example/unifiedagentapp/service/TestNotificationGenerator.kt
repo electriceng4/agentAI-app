@@ -49,12 +49,14 @@ class TestNotificationGenerator(
             val testNotifications = createTestNotifications()
             Log.d(TAG, "Created ${testNotifications.size} test notifications")
             
+            // 데이터베이스에 저장
             database.unifiedDao().insertIngestItems(testNotifications)
             Log.d(TAG, "Successfully inserted ${testNotifications.size} test notifications to database")
             
             // 실제 푸시 알림으로 표시
             Log.d(TAG, "Showing test notifications as push notifications...")
             notificationManager.showAllTestNotifications(testNotifications)
+            Log.d(TAG, "All test notifications displayed as push notifications")
             
             // 확인을 위해 데이터베이스에서 읽어보기
             val allNotificationsFlow = database.unifiedDao().getAllIngestItems()

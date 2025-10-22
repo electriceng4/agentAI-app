@@ -53,11 +53,26 @@ class SimpleAIAnalyzer(
     private suspend fun analyzeIngestItem(item: IngestItem): Event? {
         return try {
             val fullText = "${item.title}\n${item.content}"
-            val analysis = openAIClient.analyzeText(fullText)
+            Log.d(TAG, "Analyzing item: ${item.title} - ${item.content}")
+            
+                    // OpenAI API가 없을 때를 위한 간단한 분석 로직
+                    val analysis = if (openAIClient.getApiKey() == "test-key" || openAIClient.getApiKey().isEmpty()) {
+                        createSimpleAnalysis(fullText)
+                    } else {
+                        openAIClient.analyzeText(fullText)
+                    }
             
             if (analysis != null) {
-                parseAnalysisToEvent(analysis, item)
+                Log.d(TAG, "Analysis result: $analysis")
+                val event = parseAnalysisToEvent(analysis, item)
+                if (event != null) {
+                    Log.d(TAG, "Created event: ${event.title}")
+                } else {
+                    Log.d(TAG, "Failed to create event from analysis")
+                }
+                event
             } else {
+                Log.d(TAG, "No analysis result for item: ${item.title}")
                 null
             }
         } catch (e: Exception) {
@@ -126,6 +141,53 @@ class SimpleAIAnalyzer(
             }
         } catch (e: Exception) {
             System.currentTimeMillis()
+        }
+    }
+    
+    /**
+     * OpenAI API 없이 간단한 분석을 수행하는 함수
+     */
+    private fun createSimpleAnalysis(text: String): String {
+        Log.d(TAG, "Creating simple analysis for: ${text.take(50)}...")
+        
+        // 시간 관련 키워드가 있으면 이벤트로 간주
+        val timeKeywords = listOf("오늘", "내일", "모레", "시", "분", "오전", "오후", "회의", "미팅", "약속", "예약", "파티", "발표")
+        val hasTimeInfo = timeKeywords.any { text.contains(it) }
+        
+        if (hasTimeInfo) {
+            val title = extractTitle(text)
+            val time = extractTime(text)
+            
+            return """
+제목: $title
+설명: $text
+시간: $time
+            """.trimIndent()
+        }
+        
+        return ""
+    }
+    
+    private fun extractTitle(text: String): String {
+        // 간단한 제목 추출 로직
+        return when {
+            text.contains("회의") -> "회의"
+            text.contains("미팅") -> "미팅"
+            text.contains("약속") -> "약속"
+            text.contains("예약") -> "예약"
+            text.contains("파티") -> "파티"
+            text.contains("발표") -> "발표"
+            else -> "일정"
+        }
+    }
+    
+    private fun extractTime(text: String): String {
+        // 간단한 시간 추출 로직
+        return when {
+            text.contains("내일") -> "내일"
+            text.contains("모레") -> "모레"
+            text.contains("오늘") -> "오늘"
+            else -> "내일"
         }
     }
 
